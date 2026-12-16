@@ -97,7 +97,7 @@ import MetricCard from '@/shared/ui/MetricCard.vue'
 interface Metric {
   label: string
   value: string
-  detail?: string
+  note: string
 }
 
 type EvidenceLevel = 'L0' | 'L1' | 'L2' | 'L3' | 'L4'
@@ -112,10 +112,10 @@ interface EvidenceItem {
 
 // 示例数据：请替换为项目真实验证结果
 const metrics: Metric[] = [
-  { label: '静态门禁', value: 'L0', detail: '类型、构建与敏感信息扫描' },
-  { label: '单元与集成', value: 'L1–L2', detail: '分支、契约与 Spring 装配' },
-  { label: '真实依赖', value: 'L3', detail: 'MySQL / Redis / RocketMQ / pgvector' },
-  { label: '端到端', value: 'L4', detail: '请求量、延迟、积压与恢复' }
+  { label: '静态门禁', value: 'L0', note: '类型、构建与敏感信息扫描' },
+  { label: '单元与集成', value: 'L1–L2', note: '分支、契约与 Spring 装配' },
+  { label: '真实依赖', value: 'L3', note: 'MySQL / Redis / RocketMQ / pgvector' },
+  { label: '端到端', value: 'L4', note: '请求量、延迟、积压与恢复' }
 ]
 
 // 示例数据：请替换为项目真实验证结果
