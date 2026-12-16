@@ -33,9 +33,14 @@
           <span role="columnheader">实际结果</span>
           <span role="columnheader">结论边界</span>
         </div>
-        <article v-for="item in evidence" :key="item.name" role="row">
+        <div
+          v-for="item in evidence"
+          :key="`${item.level}-${item.name}`"
+          class="evidence-table__row"
+          role="row"
+        >
           <div role="cell">
-            <span :class="`evidence-badge evidence-badge--${item.level.toLowerCase()}`">
+            <span :class="['evidence-badge', `evidence-badge--${item.level.toLowerCase()}`]">
               {{ item.level }}
             </span>
             <strong>{{ item.name }}</strong>
@@ -43,7 +48,7 @@
           <p role="cell">{{ item.method }}</p>
           <p class="evidence-table__result" role="cell">{{ item.result }}</p>
           <p role="cell">{{ item.boundary }}</p>
-        </article>
+        </div>
       </div>
     </section>
 
@@ -89,12 +94,53 @@ import Footer from '@/components/layout/Footer.vue'
 import LoginDialog from '@/components/dialog/LoginDialog.vue'
 import MetricCard from '@/shared/ui/MetricCard.vue'
 
-const metrics = [
-  
+interface Metric {
+  label: string
+  value: string
+  detail?: string
+}
+
+type EvidenceLevel = 'L0' | 'L1' | 'L2' | 'L3' | 'L4'
+
+interface EvidenceItem {
+  name: string
+  level: EvidenceLevel
+  method: string
+  result: string
+  boundary: string
+}
+
+// 示例数据：请替换为项目真实验证结果
+const metrics: Metric[] = [
+  { label: '静态门禁', value: 'L0', detail: '类型、构建与敏感信息扫描' },
+  { label: '单元与集成', value: 'L1–L2', detail: '分支、契约与 Spring 装配' },
+  { label: '真实依赖', value: 'L3', detail: 'MySQL / Redis / RocketMQ / pgvector' },
+  { label: '端到端', value: 'L4', detail: '请求量、延迟、积压与恢复' }
 ]
 
-const evidence = [
-  
+// 示例数据：请替换为项目真实验证结果
+const evidence: EvidenceItem[] = [
+  {
+    name: '受控 Agent 同步 HTTP 门面',
+    level: 'L3',
+    method: '真实依赖链路 + 固定数据集调用',
+    result: '同步请求链路可用（待补充具体结果）',
+    boundary: '真实 SSE 与服务端协作取消仍在规划中'
+  },
+  {
+    name: 'RAG 双 Generation',
+    level: 'L2',
+    method: '代码与零服务回归',
+    result: '零服务回归通过（待补充具体结果）',
+    boundary: '真实 PostgreSQL 并发切换仍待验证'
+  },
+  {
+    name: '本机边界压测',
+    level: 'L4',
+    method: '本机环境有边界压力测试',
+    result: '仅代表当前环境表现（待补充具体指标）',
+    boundary: '不外推为生产集群容量'
+  }
 ]
 
 const levels = [
@@ -126,9 +172,13 @@ const levels = [
 ]
 
 const loginDialogClicked = ref(false)
-provide('loginDialogClicked', () => {
+
+const toggleLoginDialog = () => {
   loginDialogClicked.value = !loginDialogClicked.value
-})
+}
+
+// 保持字符串 key，避免破坏 LoginDialog 内部的 inject('loginDialogClicked')
+provide('loginDialogClicked', toggleLoginDialog)
 </script>
 
 <style scoped>
@@ -152,8 +202,7 @@ provide('loginDialogClicked', () => {
 }
 
 h1,
-h2,
-h3 {
+h2 {
   font-family: var(--font-display);
 }
 
@@ -202,7 +251,7 @@ h1 {
 }
 
 .evidence-table__head,
-.evidence-table article {
+.evidence-table__row {
   display: grid;
   grid-template-columns: 0.75fr 1.35fr 1.25fr 1fr;
   gap: var(--space-5);
@@ -217,21 +266,22 @@ h1 {
   letter-spacing: 0.1em;
 }
 
-.evidence-table article + article {
+.evidence-table__row + .evidence-table__row {
   border-top: 1px solid var(--color-border-subtle);
 }
 
-.evidence-table article > div {
+.evidence-table__row > div {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
 }
 
-.evidence-table article strong {
+.evidence-table__row strong {
   font-size: 0.82rem;
 }
 
-.evidence-table article p {
+.evidence-table__row p {
+  margin: 0;
   color: var(--color-text-muted);
   font-size: 0.72rem;
   line-height: 1.65;
@@ -246,6 +296,8 @@ h1 {
   flex: none;
   padding: 0.22rem 0.38rem;
   border-radius: 0.35rem;
+  background: var(--color-border-subtle);
+  color: var(--color-text-secondary);
   font-size: 0.58rem;
   font-weight: 800;
 }
@@ -265,15 +317,27 @@ h1 {
   color: var(--color-warning);
 }
 
+.evidence-badge--l1 {
+  background: var(--color-border-subtle);
+  color: var(--color-text-secondary);
+}
+
+.evidence-badge--l0 {
+  background: var(--color-border-subtle);
+  color: var(--color-text-muted);
+}
+
 .quality-ladder {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1px;
   overflow: hidden;
-  margin-top: var(--space-10);
+  margin: var(--space-10) 0 0;
+  padding: 0;
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-xl);
   background: var(--color-border-subtle);
+  list-style: none;
 }
 
 .quality-ladder li {
@@ -300,7 +364,7 @@ h1 {
 }
 
 .quality-ladder p {
-  margin-top: var(--space-2);
+  margin: var(--space-2) 0 0;
   color: var(--color-text-muted);
   font-size: 0.72rem;
   line-height: 1.65;
@@ -320,6 +384,9 @@ h1 {
 .boundary-section ul {
   display: grid;
   gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .boundary-section li {
@@ -360,10 +427,19 @@ h1 {
   }
 
   .evidence-table__head {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 
-  .evidence-table article {
+  .evidence-table__row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -387,12 +463,12 @@ h1 {
   }
 
   .metric-grid,
-  .evidence-table article,
+  .evidence-table__row,
   .quality-ladder {
     grid-template-columns: 1fr;
   }
 
-  .evidence-table article {
+  .evidence-table__row {
     gap: var(--space-3);
   }
 }
